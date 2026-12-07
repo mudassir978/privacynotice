@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embed overlay test</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c1c1c; background: #fff; }
+
+  /* Site header. With .fixed it floats over the page content, like the customer's site. */
+  .site-header {
+    height: 110px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12%; background: transparent; z-index: 100;
+  }
+  .site-header.fixed { position: fixed; top: 0; left: 0; right: 0; }
+  .site-header.tinted { background: rgba(255, 196, 0, 0.25); outline: 2px dashed #c98a00; }
+  .site-header.passthrough { pointer-events: none; }
+  .site-header.passthrough .logo, .site-header.passthrough .menu { pointer-events: auto; }
+  .logo { font-weight: 700; font-size: 20px; color: #4b2a85; }
+  .menu { font-size: 26px; background: none; border: 0; cursor: pointer; margin-right: 16%; }
+
+  main.padded { padding-top: 110px; }
+  main p { margin: 0; }
+
+  /* Test controls, kept out of the header area */
+  .controls {
+    position: fixed; left: 16px; bottom: 16px; z-index: 200; max-width: 340px;
+    background: #fff; border: 1px solid #c9c9c9; border-radius: 8px; padding: 12px 14px;
+    font-size: 13px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  }
+  .controls b { display: block; margin-bottom: 6px; }
+  .controls label { display: block; cursor: pointer; }
+  .controls .state { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e3e3e3; }
+</style>
+</head>
+<body>
+
+<header class="site-header fixed" id="hdr">
+  <span class="logo">Site logo</span>
+  <button class="menu" aria-label="Menu">&#9776;</button>
+</header>
+
+<main id="main">
+  <div><p><iframe src="https://dsp-qa.securiti.xyz/notice-embed/cd30903b-5afe-4c2c-be36-aaec5510caba" style="border: none;width: 100%;height: 800px;"></iframe></p></div>
+</main>
+
+<div class="controls">
+  <b>Header test controls</b>
+  <label><input type="checkbox" id="cFixed" checked> Fixed header over content (customer layout)</label>
+  <label><input type="checkbox" id="cTint"> Tint header so the overlap is visible</label>
+  <label><input type="checkbox" id="cPad"> Fix A: pad content below header</label>
+  <label><input type="checkbox" id="cPass"> Fix B: let clicks pass through header</label>
+  <div class="state" id="state"></div>
+</div>
+
+<script>
+  var hdr = document.getElementById('hdr'), main = document.getElementById('main'), state = document.getElementById('state');
+  function apply() {
+    hdr.classList.toggle('fixed', cFixed.checked);
+    hdr.classList.toggle('tinted', cTint.checked);
+    hdr.classList.toggle('passthrough', cPass.checked);
+    main.classList.toggle('padded', cPad.checked && cFixed.checked);
+    var blocked = cFixed.checked && !cPad.checked && !cPass.checked;
+    state.textContent = blocked
+      ? 'Expected: language dropdown does NOT open (header takes the click).'
+      : 'Expected: language dropdown opens and switches language.';
+  }
+  ['cFixed', 'cTint', 'cPad', 'cPass'].forEach(function (id) { document.getElementById(id).addEventListener('change', apply); });
+  apply();
+</script>
+</body>
+</html>
